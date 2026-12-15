@@ -5,10 +5,9 @@
 > the same turn a decision is made or a step completes. Context lives HERE
 > (cheap, read once) — not in the conversation (expensive, resent every turn).
 
-*Last updated: 2026-12-13 (forty-first) — commit b5ca1f3 (executor-hydration
-gate in manager + coder brief-only contract + ch9 wiki clarification);
-ADR-0014 ACCEPTED with owner rulings OQ-T1..T4; toolchain implementation
-milestone NEXT, schema pass in flight*
+*Last updated: 2026-12-14 (forty-second) — ADR-0008 classification record
+regenerated from the live agent-roster index.json (catalog drift fix);
+toolchain implementation milestone NEXT*
 
 *Prior: 2026-12-03 (thirty-second..thirty-fourth) — ADR-0006 accepted +
 image lifecycle built; 24h image-check cron live; ADR-0007 onboarding +
@@ -978,6 +977,19 @@ this update written but UNCOMMITTED pending the owner's commit call
   with a decision-log entry. Domain-boundary human-approval gates (git-based
   approval inbox, notifications, dashboard) remain DESIGNED-not-built and do
   not depend on this ADR's fields.
+
+## Forty-second update — ADR-0008 classification record regenerated (catalog drift fix, 2026-12-14)
+
+- Catalog drift flagged by the A&R transformation verification gate:
+  ADR-0008's recorded classification said 96 entries while the live
+  `agent-roster` `index.json` has 111. The classification record was
+  regenerated programmatically from the authoritative index.json — 111
+  entries: 89 persona/standing (roster-root verification-agent 1, bus-org
+  12, ea-org 52, legal-org 14, marketing-org 10) and 22 runtime/ephemeral
+  (ephemeral-org) — and the ADR text updated to match the live catalog
+  exactly (strict-mode flip trigger unchanged). Pending human review:
+  this entry and the ADR regeneration are AI-produced and require owner
+  review before being treated as authoritative.
 
 ## Forty-first update — ADR-0014 accepted; executor-hydration gate + coder brief-only contract (2026-12-13)
 

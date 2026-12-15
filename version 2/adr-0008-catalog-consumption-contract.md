@@ -12,14 +12,17 @@ in the executor map); this ADR makes it an enforced contract.
 ## Decision
 
 1. **The roster classifies every agent entry.** `agent-roster` `index.json`
-   (96 entries) carries two additive fields on every entry:
+   (111 entries) carries two additive fields on every entry:
    - `consumption`: `"runtime"` — the definition drives an executable work
      package in the orchestration layer (manager-validatable); or `"persona"`
      — hydrated into executor images and role-played by the HITL layer, not
      directly manager-routed.
    - `lifecycle`: `"standing"` | `"ephemeral"`.
-   Classification as of this ADR: ephemeral-org (22) = runtime/ephemeral;
-   bus-org (12), ea-org (48), legal-org (14) = persona/standing.
+   Classification record regenerated 2026-12-14 from the authoritative
+   `agent-roster` `index.json` (programmatic count) — 111 entries:
+   89 persona / 22 runtime; 89 persona/standing (roster-root
+   verification-agent 1, bus-org 12, ea-org 52, legal-org 14,
+   marketing-org 10) and 22 runtime/ephemeral (ephemeral-org).
 
 2. **The manager enforces the contract deterministically** ("the agent
    proposes, the code disposes"): a matched entry whose `consumption` is
