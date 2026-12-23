@@ -5,12 +5,21 @@
 > the same turn a decision is made or a step completes. Context lives HERE
 > (cheap, read once) — not in the conversation (expensive, resent every turn).
 
-*Last updated: 2026-12-22 (Gap 4) — Gap 4 doctrine exercise COMPLETE: bounded
-behavioral_spec (OQ-S1) implemented through the full upgraded chain (BRS → RA →
+*Last updated: 2026-12-22 (Gap 1) — ADR-0016 DRAFTED:
+`version 2/adr-0016-ops-requirements-feedback-loop.md` — the
+operations-to-requirements feedback loop, from the owner-approved Gap 1
+design brief ("take your leans") with the five owner rulings folded in
+(OQ-L1 ops/findings/ home; OQ-L2 next-working-session cadence; OQ-L3
+abbreviated spec = full grammar, reduced scope; OQ-L4 verification-agent
+owns DETECT for post-deploy defects; OQ-L5 no retroactive findings).
+DRAFT awaiting owner acceptance, uncommitted. Gap 4 doctrine exercise
+COMPLETE: bounded behavioral_spec (OQ-S1) implemented through the full
+upgraded chain (BRS → RA →
 BSS → backend-engineer → unit-test-engineer mutation pass 5/5 → verification
 gate FAIL → rework → re-gate PASS); committed `2a2210c`; default bound 8192
-bytes confirmed by owner. Gap 1 (ops/maintenance feedback loop) is the
-remaining doctrine-integration item.*
+bytes confirmed by owner. Gap 1 is now drafted as ADR-0016 (this
+entry); the agent-definition upgrade slices (ADR-0016 §7) are the
+remaining doctrine-integration work.*
 
 *Prior: 2026-12-22 (Gap 3) — ADR-0015 ACCEPTED by the owner
 (all decisions D-spec-grammar/D-spec-convention/D-spec-doclevel accepted;
