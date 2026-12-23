@@ -46,6 +46,10 @@ traveled through the V2 pipeline as an ordinary message-v1 order, and its
 commit (`7c9a32c` on the task branch) was produced by exactly the first-build-shaped
 contract, plus the two fields this chapter describes.
 
+  *Addendum 2026-12-22 (ADR-0015): One bound now exists: `behavioral_spec`
+  remains free-text and additive-only, bounded manager-side at
+  `EA_SPEC_MAX_BYTES` (default 8192).*
+
 ## 4.2 The evolution rule: additive-only, with teeth
 
 V2's first formal decision about the work order was not about any field — it
@@ -169,6 +173,11 @@ hash ledger:
   (hash present, then absent) is the same violation.
 - **Mismatch-reject-and-surface.** A declared hash that does not match the
   recomputed one is rejected and reported, never silently accepted.
+
+  *Addendum 2026-12-22 (ADR-0015): A later, separately-gated manager
+  change (2026-12-22) added a deterministic max-bytes bound on
+  `behavioral_spec` (`EA_SPEC_MAX_BYTES`, default 8192) — a third
+  manager check, alongside these two.*
 
 And then the honest limit, stated in the same sentence that defines the
 control: **because the requester supplies both the spec and its hash, the

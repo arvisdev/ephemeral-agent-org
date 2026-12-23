@@ -110,6 +110,11 @@ Contact the person who deployed the system when:
 
 Everything else — requests, plans, approvals, revisions, reports — is yours to manage with this manual.
 
+  *Addendum 2026-12-22 (ADR-0016): One more way a problem can reach you:
+  if a real production problem was the cause, it may come back to you as
+  a finding and a draft requirement to approve — the system feeding what
+  broke back into what it promises.*
+
 ---
 
 _Return to: _[_README_](README.md)_ for the reading map._

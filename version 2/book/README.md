@@ -83,6 +83,10 @@ parts:
   requirement quality), and the one chain it always enforces:
   traceability (D-requirements-standard).
 
+  *Addendum 2026-12-22 (ADR-0015): That standard now ships as a default —
+  the template's own `standards/requirements-convention.md`, which the
+  manifest line points at unless you declare your own.*
+
 ## Conventions
 
 - Labels: Walls 1–7 and Principles P1–P6 are defined in Chapters 1–2 of

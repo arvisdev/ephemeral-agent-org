@@ -139,6 +139,10 @@ functional; semantic ranking is *not* part of what M4 demonstrates.
 | Failure injections (F1–F5) | with operator help, per the m5 §5 runbook | F1/F2: an nft **forward-hook** block (container egress, not host `output`) produces failure-shaped reports; F3 (kill PID 1) and F4 (TTL expiry) are absorbed by the M2 retry policy — recover-and-complete, zero survivors, *policy-graded CHECK with the policy recorded*; F5: report written after a manager restart |
 | Hardening | re-run m5 §6: trivy sweep, env sweep, token lifecycle | 9/9 images clean; no owner-long-lived token in any container env; 200 → 401 |
 
+  *Addendum 2026-12-22 (ADR-0015): One check the gate record predates —
+  the manager's spec-bound check: submit a `behavioral_spec` larger than
+  8192 bytes and observe the manager reject it (`EA_SPEC_MAX_BYTES`).*
+
 ## Dashboards — watch the machinery yourself
 
 The gateway report tells you what the system *says* happened. The two

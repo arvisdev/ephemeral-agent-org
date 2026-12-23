@@ -33,6 +33,17 @@ you. If you never declare one, the built-in scaffold shape applies: a
 simple, universal layout that works for any domain. The default is a
 default, not a mandate.
 
+  *Addendum 2026-12-22 (ADR-0015): Since 2026-12-22 the template ships a
+  default `standards/requirements-convention.md` — your manifest line now
+  points at a shipped default unless you override it with your own
+  document.*
+
+  *Addendum 2026-12-22 (ADR-0015): The built-in scaffold shape is no
+  longer a bare, universal layout: it now carries the coding-domain
+  grammar — an interface/entry-point section, scenarios with exact
+  expected values, always-holds invariants, and a boundary seed set. A
+  project that declares no custom standard still gets the grammar.*
+
 ## The garbage-in line
 
 Here is the rule, stated plainly because it matters:
@@ -61,6 +72,12 @@ specification points back to the requirement it serves, every work package
 points to its specification, and the verification evidence and the
 deliverable complete the chain (kept in `requirements/traceability.md`).
 
+  *Addendum 2026-12-22 (ADR-0016): The chain also runs backward from
+  production now: an ops finding — recorded in your project's
+  `ops/findings/` directory — links to the business requirement it
+  produced, and the finding closes only when the fix's verification
+  evidence has landed.*
+
 This is plumbing, not judgment. The system does not care what your
 requirement *says* — it cares that work is never done *unlinked*: no
 orphan specifications, no work packages nobody can trace to a requirement,
@@ -77,6 +94,11 @@ format, in any industry.
 | Whether a requirement or specification is good | **Your organization** — the system never grades it |
 | Improving a weak requirement | Your agents propose, you approve |
 | The traceability chain (nothing unlinked) | **The system** — always enforced, in every format |
+
+  *Addendum 2026-12-22 (ADR-0015): One update to the first row — a shipped
+  default standard exists (the template's own
+  `standards/requirements-convention.md`); supplying your own overrides
+  it. Either way, the format is yours to own.*
 
 The practical habit that follows: before pointing the system at a big
 body of work, invest a little in the requirements you feed it — and in

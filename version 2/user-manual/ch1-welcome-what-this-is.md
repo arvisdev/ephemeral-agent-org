@@ -14,6 +14,10 @@ arrow says the most important thing in the manual: work reaches the
 workers only after your approval.*
 
 - **You** — the person in charge. Every piece of work in the system traces back to something you asked for and something you approved.
+
+  *Addendum 2026-12-22 (ADR-0016): One exception: work can also begin
+  from a production incident — the system records a finding, drafts the
+  requirements, and brings them to you for the same approval.*
 - **The Chief of Staff (the CoS)** — your resident assistant. It listens, asks clarifying questions when your request is ambiguous, breaks big requests into an itemized plan, and manages that plan from start to finish. It is steady, literal, and careful. It does not improvise its way past your approval — that is a feature.
 - **The workers** — specialists the Chief of Staff calls in for individual pieces of work. A worker does exactly one assigned job, reports what it did, and disappears. It has no memory of other work and no authority to start anything.
 - **The plan of record** — the itemized list where the Chief of Staff publishes what it intends to do, piece by piece, before anything happens. You review and approve there. (It lives in a standard work-tracking tool your organization already uses, such as GitHub Issues — you read and click in it, nothing more.)

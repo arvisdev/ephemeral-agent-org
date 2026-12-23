@@ -88,6 +88,10 @@ A new project needs a four-VM estate. From the built templates:
 5. **Register** — the desktop connects to the new estate's gateway with
    its freshly minted session token (Special 4).
 
+  *Addendum 2026-12-22 (ADR-0015): The cloned project ships with the
+  upgraded behavioral-spec template and a default requirements standard
+  — override it in the manifest if you have your own.*
+
 Steps 2–5 are the *only* per-project work, and they are the same handful
 of commands every time. The measured target — the reason this layer
 exists — is a working, isolated, credentialed agent estate in roughly
@@ -211,6 +215,10 @@ the project defines.
 4. Register the new project: repo, manifest, roster persona, Desktop
    connection, GitHub App installation on the new repo, new tracker
    project, new Hindsight scope key.
+
+  *Addendum 2026-12-22 (ADR-0015): The cloned project ships with the
+  upgraded behavioral-spec template and a default requirements standard
+  — override it in the manifest if you have your own.*
 5. Record the offboard in the decision log (retired project id, date,
    archive location) and the onboarding per the new-project runbook.
 

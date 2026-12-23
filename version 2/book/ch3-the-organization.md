@@ -86,6 +86,11 @@ The loop between Stage 3 and Stage 4 is deliberate: quality findings are not
 complaints, they are **new work packages** fed back into execution. The same
 pipeline that does the work also absorbs its own corrections.
 
+  *Addendum 2026-12-22 (ADR-0016): One update to Stage 1 — intent now
+  also enters from operations: a production event that the estate's
+  requirements don't cover becomes a finding and, after your approval, a
+  requirement.*
+
 ## 3.3 Where the human sits
 
 The design gives the human — the Human-In-The-Loop (HITL) — exactly three

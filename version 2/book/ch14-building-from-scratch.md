@@ -284,6 +284,11 @@ durable storage is worthless if the process serving it is optional;
 restart policies are infrastructure, not hygiene; and ordering that
 lives only in a human's head does not survive a cold start.
 
+  *Addendum 2026-12-22 (ADR-0016): The incident path has one more exit
+  since 2026-12-22: an event the requirements don't cover becomes a
+  finding (`ops/findings/`) and can return as a requirement — the
+  runbook still owns the operational response.*
+
 ### Closing the loop
 
 With the estate standing, the system described in Part II is running

@@ -74,6 +74,11 @@ document you supply (uploaded into your project's library like anything
 else), and from then on the system reads your requirements *your* way
 and writes new ones in the same style.
 
+  *Addendum 2026-12-22 (ADR-0015): One update since then — if you never
+  supply a standard, your project starts from one that already ships
+  with it (a built-in convention document). Supplying your own overrides
+  it.*
+
 One thing the system will never do is tell you whether a requirement is
 _good_. That judgment is yours and your organization's — the system
 follows your standard and executes faithfully what it is given. Vague
@@ -86,6 +91,10 @@ What the system always enforces, in any format, is the chain of custody:
 every requirement is linked to the specifications, work, evidence, and
 results built on it. Nothing happens unlinked. Your format can be
 anything; the audit trail is not optional.
+
+  *Addendum 2026-12-22 (ADR-0016): And since 2026-12-22, a requirement can
+  also trace back to a production incident that triggered it — that link
+  is part of the same chain.*
 
 ---
 

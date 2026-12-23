@@ -41,6 +41,12 @@ names it needs are defined as they appear; the three-lists picture
    catalog of available roles), the priority is one of the three real
    values, the package is complete. Only then is it published to the
    queue.
+
+   *Addendum 2026-12-22 (ADR-0015, OQ-S1 implemented): a fourth
+   deterministic check has since joined the door — an oversized
+   behavioral_spec is rejected at the manager (EA_SPEC_MAX_BYTES,
+   default 8192 bytes), so a bloated work order can no longer pass
+   validation.*
 6. **A worker runs; a report comes home.** A short-lived worker picks
    up the task, does it, reports through the gateway, and ceases to
    exists. The CoS reads the report, writes a memory pointer — a small
