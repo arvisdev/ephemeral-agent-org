@@ -137,5 +137,5 @@ Ruled by the owner on 2026-12-22 ("take your leans"):
 | D-spec-grammar | ACCEPTED |
 | D-spec-convention | ACCEPTED |
 | D-spec-doclevel | ACCEPTED |
-| OQ-S1 | Recommendation accepted; the max-bytes bound is DEFERRED to its own separately-gated manager change. Until that change is ruled, the unbounded-spec watch item stands. |
+| OQ-S1 | Recommendation accepted; the max-bytes bound is DEFERRED to its own separately-gated manager change. **IMPLEMENTED 2026-12-22** as the Gap 4 doctrine exercise (verification-gate PASS): commit `2a2210c` — bound enforced manager-side via `EA_SPEC_MAX_BYTES`, default 8192 bytes **confirmed by the owner**; failing cases persisted as the mutation record in `services/manager/message_test.go`. |
 | OQ-S2 | Recommendation accepted as a DEFERRED follow-up roster change (the upgraded behavioral-specification-specialist definition already carries most of the coverage). |

@@ -5,7 +5,14 @@
 > the same turn a decision is made or a step completes. Context lives HERE
 > (cheap, read once) — not in the conversation (expensive, resent every turn).
 
-*Last updated: 2026-12-22 (Gap 3) — ADR-0015 ACCEPTED by the owner
+*Last updated: 2026-12-22 (Gap 4) — Gap 4 doctrine exercise COMPLETE: bounded
+behavioral_spec (OQ-S1) implemented through the full upgraded chain (BRS → RA →
+BSS → backend-engineer → unit-test-engineer mutation pass 5/5 → verification
+gate FAIL → rework → re-gate PASS); committed `2a2210c`; default bound 8192
+bytes confirmed by owner. Gap 1 (ops/maintenance feedback loop) is the
+remaining doctrine-integration item.*
+
+*Prior: 2026-12-22 (Gap 3) — ADR-0015 ACCEPTED by the owner
 (all decisions D-spec-grammar/D-spec-convention/D-spec-doclevel accepted;
 OQ-S1 max-bytes bound deferred to its own gated manager change; OQ-S2
 deferred as a follow-up roster change) + spec-template upgrade +
