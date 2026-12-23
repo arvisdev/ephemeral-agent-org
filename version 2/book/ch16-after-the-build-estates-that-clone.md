@@ -97,6 +97,55 @@ of commands every time. The measured target — the reason this layer
 exists — is a working, isolated, credentialed agent estate in roughly
 fifteen minutes instead of days.
 
+> **In plain terms — Addendum 2026-12-22 (ADR-0004): the two-tier
+> deployment testing doctrine.** Every deployment is tested, but *how
+> much* testing depends on how much is actually new. The first time an
+> estate is built — or the first time the deployment machinery itself
+> changes — everything is tested at full depth: each shared service is
+> brought up and smoke-checked as it comes, the first project pair is
+> accepted with one real piece of approved work run all the way through,
+> and then the full system-test suite runs once, every gate and every
+> checklist, finishing with a test project deployed and torn down again
+> to prove the exit path works. That full-depth pass happens **once**.
+> Every project after that changes only its identity — a fresh address,
+> fresh credentials, a fresh repository — not the machinery underneath.
+> Re-running the whole deep suite for it would prove again what did not
+> change, at the cost of the fifteen-minute promise. So the per-project
+> tier is deliberately lighter: the same component smoke checks run as
+> the pair comes up (including one end-to-end task — the pair's
+> acceptance *always* includes one), and then a single communication
+> check confirms the wiring: the shared services answer, the new pair's
+> two machines reach each other and the services, the front door
+> responds, the task queue has a consumer waiting, and the project's
+> repository is reachable. Every pair on the estate is checked on every
+> run, the verdict is written to the evidence directory, and any failed
+> item stops the deployment — the runbook states the rule in exactly
+> those words: *comm-check only, never the full suite.*
+>
+> For the technically minded: the doctrine is ADR-0004's D-deploy-gates
+> decision, built VM-free on 2026-12-02. Tier 1 (initial validation,
+> once): shared spine in dependency order (Infisical vault → hindsight →
+> registry, each with its smoke suite and its negative auth check) →
+> first project pair → the full system-test suite (TP batteries,
+> contract suite, judgment corpus, one approved end-to-end) → the
+> CLEAN-SLATE standing gate (WP-O1: fresh vault scope rejects the prior
+> token, zero cross-project recall, no orphaned credentials) → teardown
+> of the test project. Tier 2 (every subsequent deployment):
+> `deploy.sh --project <name>` (or its emitted standalone script) runs
+> the per-component smoke suites — `--skip-e2e` defers the end-to-end to
+> validation time, never around it — followed by
+> `comm-check.sh --project <name>`: shared-service health, per-pair
+> reachability, Xa→vault and Xa→hindsight, Xb→registry and
+> Xb→hindsight, gateway health, CoS container healthy, `ea-tasks`
+> declared with ≥ 1 consumer, and `git ls-remote` on the project's repo;
+> no exit on first failure, aggregate verdict, non-zero exit on any
+> failed assertion. Full TP batteries are reserved for changes to the
+> system itself — code, compose topology, credentials contract — and the
+> image-refresh path keeps the same shape (WP-I1 gates a rebuilt image
+> on pair smoke + one end-to-end *before* the registry is touched). The
+> tier you are standing in is a function of what changed, and the
+> evidence pack records which tier ran.
+
 ![Ephemeral Agents v2 — estates that clone: the three-layer stamping pipeline and the two exit paths that hand the estate to the next project](../../assets/estates-that-clone.jpg)
 
 *The chapter in one picture. The pipeline is one-directional: the golden

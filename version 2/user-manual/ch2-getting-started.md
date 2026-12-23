@@ -49,6 +49,18 @@ is pushed onward — and if the build or the tests fail, the task stops right
 there. Work that cannot build or pass its tests never reaches you or anyone
 else to review.
 
+  *Addendum 2026-12-22 (ADR-0004): One more thing that happened before
+  your first session. The person who set up the system tested it
+  thoroughly, once, end to end — the whole system, not just your
+  project. Every project added after that — yours included — gets a
+  shorter, standard check instead: the pieces it needs are confirmed to
+  be connected and able to reach your project's files, and one small,
+  approved piece of work is run all the way through before the project
+  is handed to you. This is why a brand-new project is ready for real
+  work minutes after it is created: the deep testing already happened
+  at the system level, and the part that changes from project to
+  project is checked fresh every time.*
+
 ## If the session seems dead
 
 If chat does not respond, or the session behaves oddly, the first resort is always the **Test** button on the connection (Settings → Gateways → your project → Test). It should read **Reachable**. If it does not, this is a connection matter for [Chapter 7](ch7-when-something-feels-off.md) — and likely for the person who deployed the system, not for you.

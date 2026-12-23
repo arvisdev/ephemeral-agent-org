@@ -52,6 +52,16 @@ everything resumed. If the machine itself is down rather than the service,
 that is a call or message to whoever installed your system — the report of
 what you could and couldn't reach is exactly what they will ask for.
 
+  *Addendum 2026-12-22 (ADR-0004): Whoever takes that call works from a
+  standard checklist, not from scratch. The system was tested
+  thoroughly, once, when it was first set up; since then, every project
+  — and every connection problem — is checked against a short list that
+  confirms the parts can talk to each other and reach your project's
+  files. That is why your one report — what the Test button said, and
+  whether it failed as unreachable or unauthorized — is genuinely all
+  they need: each answer on your screen points at exactly one line on
+  their checklist.*
+
 ## Something looks wrong in the plan
 
 Plans are where you have the most leverage, so trust your discomfort:

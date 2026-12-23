@@ -230,6 +230,17 @@ was hidden in a workaround.
    complete; the standing-authorization convention (owner-delegated,
    all-PASS-with-evidence) is recorded in the decision log.
 
+  *Addendum 2026-12-22 (ADR-0004): The deployment path that succeeded
+  the milestone chain carries its own testing rule, and it is a
+  two-tier one. The full depth you see in this chapter's stage gates is
+  the first tier — run once, at initial validation of the estate (and
+  again only when the system itself changes: code, compose topology, or
+  the credentials contract). Every deployment after that is the second
+  tier: each component's smoke suite plus one end-to-end, then a
+  communication check of the wiring only — never the full suite. The
+  full statement of the doctrine, with both tiers' exact contents, is
+  the 2026-12-22 addendum in Chapter 16 §16.4.*
+
 ## 14.8 Reboots are non-events — the self-healing layer
 
 The build's own history taught the reboot lesson the hard way. Three

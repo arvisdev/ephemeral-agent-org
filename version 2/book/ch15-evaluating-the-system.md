@@ -66,6 +66,18 @@ Each milestone's signed test procedure (TP-M0 … TP-M5) is the *record*;
 what follows are the *live commands* that let you re-derive its verdict
 yourself. Evidence packs for every row live in `deploy-v2/mN/evidence/`.
 
+  *Addendum 2026-12-22 (ADR-0004): These checklists are the deep tier of
+  the deployment testing doctrine — run once, at initial validation, and
+  re-run in full only when the system itself changes (code, compose
+  topology, credentials contract). Routine deployments run the lighter
+  second tier: per-component smoke suites (including one end-to-end per
+  pair) plus `comm-check.sh` — shared-service health, pair
+  reachability, gateway health, queue declared with a consumer, and the
+  project's repository reachable — with the verdict written to evidence
+  and any failure stopping the deployment. Both tiers' evidence lives
+  under `deploy-v2/`; the full doctrine statement is the 2026-12-22
+  addendum in Chapter 16 §16.4.*
+
 ### M0 — chassis (broker topology, engine, network)
 
 | Check | Command | Expect |

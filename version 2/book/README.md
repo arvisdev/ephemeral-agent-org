@@ -51,6 +51,13 @@ and earned new siblings where the build found they weren't enough.
 | 15 | Evaluating the System | the evaluator's chapter: gate-by-gate checklists and the live dashboards |
 | 16 | After the Build: Estates That Clone | the three-layer template scheme (golden base / built template / live estate), the freeze procedure, the ~15-minute project spin-up, and the project-retirement procedure — the seven places a finished project leaves state and the two exit paths that hand the estate to the next one (ADR-0002) |
 
+  *Addendum 2026-12-22 (ADR-0004): Chapter 16 §16.4 now also carries the
+  two-tier deployment testing doctrine — the full system-test suite runs
+  once at initial validation; every subsequent project deploys on
+  per-component smoke suites plus the communication check only, and the
+  tier is chosen by what changed, not by trust. Chapters 14 and 15
+  cross-reference it from their gate discussions.*
+
 ## Part III — Plain-language specials (owner directive)
 
 The owner asked that the work-board and approval areas get special
