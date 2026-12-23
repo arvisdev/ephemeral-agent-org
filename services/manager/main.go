@@ -122,6 +122,10 @@ type server struct {
 	cfg        config
 	pending    *pending
 	amqpCancel chan struct{}
+	// publishFn, when non-nil, replaces the real AMQP publish (test seam:
+	// the criterion-8 e2e test substitutes a counting fake; nil in
+	// production, so behavior is unchanged).
+	publishFn func(body []byte, routingKey string) error
 }
 
 type config struct {
@@ -431,6 +435,9 @@ func (s *server) handleTask(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *server) publish(body []byte, routingKey string) error {
+	if s.publishFn != nil {
+		return s.publishFn(body, routingKey)
+	}
 	conn, ch, err := s.connectAMQP()
 	if err != nil {
 		return err

@@ -28,6 +28,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"regexp"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -67,6 +68,15 @@ const (
 	ExecutorCoder  = "coder"
 
 	EnvRequester     = "REQUESTER"          // who asked (response path)
+	// EnvSpecMaxBytes bounds the behavioral_spec (GAP4-BSPEC-001, REQ-404):
+	// UTF-8 byte limit, read on every validation attempt; unset or invalid
+	// → DefaultSpecMaxBytes (8192). Measured as len(behavioral_spec) bytes,
+	// never runes (INV-5); empty specs are rejected by the required-field
+	// rule instead (INV-8), so the bound applies only at length > 0.
+	EnvSpecMaxBytes = "EA_SPEC_MAX_BYTES"
+	// DefaultSpecMaxBytes is the fallback bound when EA_SPEC_MAX_BYTES is
+	// unset or not a non-negative decimal integer.
+	DefaultSpecMaxBytes = 8192
 	EnvListen        = "LISTEN"             // manager API, default 0.0.0.0:8086
 	EnvStrictCatalog = "EA_STRICT_CATALOG" // "true": entries without a consumption classification are rejected, not warned (catalog-consumption contract)
 )
@@ -300,6 +310,22 @@ func (m TaskMessage) Validate() error {
 		if v == "" {
 			return fmt.Errorf("required field %s empty", name)
 		}
+	}
+	// GAP4-BSPEC-001: bound the behavioral_spec in UTF-8 bytes (INV-5).
+	// The limit is re-read from EA_SPEC_MAX_BYTES on every attempt (INV-6);
+	// unset or invalid (non-integer/negative) values fall back to the
+	// DefaultSpecMaxBytes default. Empty specs never reach this check — the
+	// required-fields loop above rejects them first (INV-8). Sequential
+	// validate-then-publish means a rejection here is never published
+	// (INV-1, resolved A-8).
+	limit := DefaultSpecMaxBytes
+	if raw := getenv(EnvSpecMaxBytes, ""); raw != "" {
+		if n, err := strconv.Atoi(raw); err == nil && n >= 0 {
+			limit = n
+		}
+	}
+	if n := len(m.BehavioralSpec); n > limit {
+		return fmt.Errorf("behavioral_spec=%d exceeds configured limit %d", n, limit)
 	}
 	if m.TTLS != nil && *m.TTLS < 1 {
 		return fmt.Errorf("ttl_s below schema minimum 1")

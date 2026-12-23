@@ -15,8 +15,12 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
+	"net/http"
+	"net/http/httptest"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -370,5 +374,312 @@ func TestResolveAgentConsumption(t *testing.T) {
 	t.Setenv(EnvStrictCatalog, "true")
 	if _, _, err := resolveAgent(dir, req); err == nil {
 		t.Error("absent classification must be rejected under EA_STRICT_CATALOG=true")
+	}
+}
+
+// --- GAP4-BSPEC-001: bounded behavioral_spec (GAP4-BRS / REQ-401..405) ------
+// Expected values are hard-coded from the spec's scenarios; no shared logic
+// with the implementation under test (red-first, single acceptance gate).
+//
+// MUTATION VERIFICATION RECORD (Stage 5, test-quality hardening; 2026-12-22)
+// Manual single-operator mutants applied to Validate()'s bound logic in
+// message.go, each run against these 5 tests and reverted exactly
+// (message.go byte-identical after the pass; run with:
+//  go test -run TestBehavioralSpec -count=1 inside services/manager/):
+//
+//	M1  `n > limit` -> `n >= limit`        KILLED  TestBehavioralSpecMaxBoundary,
+//	                                               RetryRevalidation, LimitFromEnv, ByteNotRuneCount
+//	M2  len() -> utf8.RuneCountInString    KILLED  TestBehavioralSpecByteNotRuneCount
+//	M3  DefaultSpecMaxBytes 8192 -> 4096   KILLED  MaxBoundary, RetryRevalidation,
+//	                                               LimitFromEnv, ByteNotRuneCount
+//	M4  invalid env -> limit 0 (no default) KILLED TestBehavioralSpecLimitFromEnv
+//	M5  error drops actual byte count      KILLED  MaxBoundary, LimitFromEnv, ByteNotRuneCount
+//
+// Kill rate: 5/5 (100% domain mutants). No surviving mutants, no HELD findings.
+// These tests are the regression gate for any regeneration of the bound logic.
+
+const gap4UUID = "6f9619ff-8b86-d011-b42d-00c04fc964ff"
+
+func gap4Msg(spec string) TaskMessage {
+	return TaskMessage{
+		TaskID:         gap4UUID,
+		AgentRef:       "https://github.com/owner/agent-roster.git#agents/dev-agent",
+		BehavioralSpec: spec,
+		RepoTarget:     "https://github.com/owner/project.git",
+		Requester:      "gap4-test",
+	}
+}
+
+// Scenarios 1-2 (criterion 1), 10, plus criteria 6-7 assertions.
+func TestBehavioralSpecMaxBoundary(t *testing.T) {
+	t.Setenv("EA_SPEC_MAX_BYTES", "") // unset -> default 8192
+	spec8192 := strings.Repeat("a", 8192)
+	if err := gap4Msg(spec8192).Validate(); err != nil {
+		t.Errorf("scenario 1: exactly-L-byte spec must be accepted, got %v", err)
+	}
+	msg := gap4Msg(spec8192 + "b") // 8193 bytes, all other fields valid
+	err := msg.Validate()
+	if err == nil {
+		t.Fatal("scenario 2: 8193-byte spec accepted (red baseline: no bound check)")
+	}
+	for _, want := range []string{"behavioral_spec", "8193", "8192"} {
+		if !strings.Contains(err.Error(), want) {
+			t.Errorf("scenario 2: error %q missing substring %q", err.Error(), want)
+		}
+	}
+	// scenario 10: inclusive limit -- spec length == limit accepts.
+	t.Setenv("EA_SPEC_MAX_BYTES", "8193")
+	if err := msg.Validate(); err != nil {
+		t.Errorf("scenario 10: limit 8193 must accept an 8193-byte spec, got %v", err)
+	}
+	// criterion 6: empty boundary keeps the pre-existing exact message.
+	t.Setenv("EA_SPEC_MAX_BYTES", "")
+	err = gap4Msg("").Validate()
+	if err == nil || err.Error() != "required field behavioral_spec empty" {
+		t.Errorf("criterion 6: empty spec must yield exactly the pre-existing message, got %v", err)
+	}
+	if err != nil && strings.Contains(err.Error(), "exceeds") {
+		t.Errorf("criterion 6 / INV-8: empty spec routed to the bound error: %v", err)
+	}
+	// criterion 7 (additivity): pre-existing rules unchanged.
+	if err := gap4Msg(strings.Repeat("a", 100)).Validate(); err != nil {
+		t.Errorf("criterion 7: valid message rejected: %v", err)
+	}
+	badID := gap4Msg(strings.Repeat("a", 100))
+	badID.TaskID = "not-a-uuid"
+	if err := badID.Validate(); err == nil || err.Error() != `task_id not a UUID: "not-a-uuid"` {
+		t.Errorf("criterion 7: pre-existing task_id rule changed, got %v", err)
+	}
+}
+
+// Scenario 3 / INV-3 (criterion 2): byte-identical rejection on repeat calls.
+func TestBehavioralSpecRejectionDeterministic(t *testing.T) {
+	t.Setenv("EA_SPEC_MAX_BYTES", "")
+	msg := gap4Msg(strings.Repeat("a", 8193))
+	e1 := msg.Validate()
+	e2 := msg.Validate()
+	if e1 == nil || e2 == nil {
+		t.Fatalf("scenario 3 red baseline: over-limit input must reject (e1=%v e2=%v)", e1, e2)
+	}
+	if e1.Error() != e2.Error() {
+		t.Errorf("scenario 3: rejection strings differ:\n  %q\n  %q", e1.Error(), e2.Error())
+	}
+	for _, artifact := range []string{"time.Time", "0x", "attempt"} {
+		if strings.Contains(e1.Error(), artifact) {
+			t.Errorf("scenario 3 / INV-3: error contains artifact %q: %q", artifact, e1.Error())
+		}
+	}
+}
+
+// Scenarios 4-5 (criterion 3): retry revalidation under the same task_id.
+func TestBehavioralSpecRetryRevalidation(t *testing.T) {
+	t.Setenv("EA_SPEC_MAX_BYTES", "")
+	over := gap4Msg(strings.Repeat("a", 8193)) // same task_id throughout
+	e1 := over.Validate()
+	e2 := over.Validate() // byte-identical resubmission
+	if e1 == nil || e2 == nil {
+		t.Fatal("scenario 4 red baseline: unchanged over-limit retry must reject")
+	}
+	if e1.Error() != e2.Error() {
+		t.Errorf("scenario 4: retry rejection differs:\n  %q\n  %q", e1.Error(), e2.Error())
+	}
+	// scenario 5: corrected retry (exactly L bytes) under the same task_id -> accepted.
+	corrected := over
+	corrected.BehavioralSpec = strings.Repeat("a", 8192)
+	if err := corrected.Validate(); err != nil {
+		t.Errorf("scenario 5: corrected retry must be accepted (no poisoned task_id), got %v", err)
+	}
+}
+
+// Scenarios 6-8 (criterion 4): the boundary moves with EA_SPEC_MAX_BYTES.
+func TestBehavioralSpecLimitFromEnv(t *testing.T) {
+	probe := gap4Msg(strings.Repeat("x", 1500))
+	t.Setenv("EA_SPEC_MAX_BYTES", "1000")
+	if err := probe.Validate(); err == nil {
+		t.Error("scenario 6: 1500-byte probe accepted under limit 1000")
+	}
+	t.Setenv("EA_SPEC_MAX_BYTES", "2000")
+	if err := probe.Validate(); err != nil {
+		t.Errorf("scenario 6: 1500-byte probe rejected under limit 2000: %v", err)
+	}
+	// scenario 7: unset -> default 8192.
+	t.Setenv("EA_SPEC_MAX_BYTES", "")
+	if err := gap4Msg(strings.Repeat("a", 8192)).Validate(); err != nil {
+		t.Errorf("scenario 7: default limit 8192 must accept an 8192-byte spec: %v", err)
+	}
+	// scenario 8: override honored over the default.
+	t.Setenv("EA_SPEC_MAX_BYTES", "4096")
+	err := gap4Msg(strings.Repeat("a", 8192)).Validate()
+	if err == nil {
+		t.Fatal("scenario 8: 8192-byte spec accepted under override 4096")
+	}
+	for _, want := range []string{"8192", "4096"} {
+		if !strings.Contains(err.Error(), want) {
+			t.Errorf("scenario 8: error %q missing %q", err.Error(), want)
+		}
+	}
+	// Resolved ruling: invalid env values fall back to the 8192 default.
+	for _, bad := range []string{"abc", "-1", "12.5"} {
+		t.Setenv("EA_SPEC_MAX_BYTES", bad)
+		if err := gap4Msg(strings.Repeat("a", 8192)).Validate(); err != nil {
+			t.Errorf("invalid EA_SPEC_MAX_BYTES=%q must fall back to default 8192, got %v", bad, err)
+		}
+	}
+}
+
+// Scenario 13 / INV-5 (criterion 7): bytes, not runes.
+func TestBehavioralSpecByteNotRuneCount(t *testing.T) {
+	t.Setenv("EA_SPEC_MAX_BYTES", "")
+	const smile = "\U0001F600" // 4 bytes per rune
+	// exactly 8192 bytes: 2048 smiles.
+	exact := strings.Repeat(smile, 2048)
+	if len(exact) != 8192 {
+		t.Fatalf("test seed broken: exact spec is %d bytes", len(exact))
+	}
+	if err := gap4Msg(exact).Validate(); err != nil {
+		t.Errorf("scenario 13: multibyte spec of exactly 8192 bytes must be accepted, got %v", err)
+	}
+	// 8193 bytes: 2048 smiles + 1 ASCII pad byte, rune count 2049 << 8192.
+	over := exact + "b"
+	if len(over) != 8193 {
+		t.Fatalf("test seed broken: over spec is %d bytes", len(over))
+	}
+	err := gap4Msg(over).Validate()
+	if err == nil {
+		t.Fatal("scenario 13 red baseline: 8193-byte multibyte spec accepted (rune-count trap)")
+	}
+	if !strings.Contains(err.Error(), "8193") {
+		t.Errorf("scenario 13: error %q must name the actual byte count 8193", err.Error())
+	}
+}
+
+// --- criterion 8 / scenario 9 (GAP4-BSPEC-001): requester honesty e2e -------
+// httptest against the REAL handler (handleTask) with a local file-path
+// catalog clone (cloneCatalog accepts a plain path; no network). The
+// publish seam (server.publishFn) substitutes a counting fake so the
+// zero-publication assertion is executable without AMQP; nil = real path,
+// unchanged behavior. "Exactly one response" = one ServeHTTP invocation and
+// one WriteHeader observed on the recorder.
+//
+// Red capability: with the bound check absent (mutated scratch copy, see
+// the MUTATION VERIFICATION RECORD above), the over-limit request flows
+// through compose → publish → pending → 202, so the non-2xx assertion, the
+// zero-publish count and the empty-pending assertion all fail — the test
+// can fail at exactly the assertions criterion 8 pins.
+
+func gap4Server(t *testing.T, specContent string) (*server, *[]string) {
+	t.Helper()
+	// Local catalog repo for cloneCatalog's git clone.
+	catalogDir := t.TempDir()
+	agentDir := filepath.Join(catalogDir, "agents", "dev-agent")
+	if err := os.MkdirAll(agentDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	idx := []AgentIndexEntry{{
+		Ref: "dev-agent", Name: "Dev Agent", Role: "dev",
+		Folder: "agents/dev-agent", Skills: []string{"go"},
+		Consumption: "runtime",
+	}}
+	b, _ := json.Marshal(struct {
+		Agents []AgentIndexEntry `json:"agents"`
+	}{idx})
+	if err := os.WriteFile(filepath.Join(catalogDir, "index.json"), b, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(agentDir, "behavioral-spec.md"), []byte(specContent), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	for _, args := range [][]string{
+		{"-C", catalogDir, "init", "-q"},
+		{"-C", catalogDir, "add", "index.json", "agents/dev-agent/behavioral-spec.md"},
+		{"-C", catalogDir, "-c", "user.email=test@test", "-c", "user.name=test", "commit", "-q", "-m", "seed"},
+	} {
+		if out, err := exec.Command("git", args...).CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %v: %s", args, err, out)
+		}
+	}
+	reportsDir := t.TempDir()
+	var published []string
+	s := &server{
+		cfg: config{
+			catalogRepo:   catalogDir,
+			repoTarget:    "https://github.com/owner/project.git",
+			requester:     "gap4-e2e-test",
+			tasksExchange: "agent.tasks",
+			bootP50S:      10,
+			briefEstS:     100,
+			// hermes class: no toolchain gate bound, no hydration rejection.
+			defaultExecutor: ExecutorHermes,
+		},
+		pending:    newPending(reportsDir),
+		amqpCancel: make(chan struct{}),
+		publishFn: func(body []byte, routingKey string) error {
+			published = append(published, routingKey)
+			return nil
+		},
+	}
+	return s, &published
+}
+
+// criterion 8 / scenario 9: over-limit submission yields exactly ONE
+// rejection naming the bound cause, ZERO publishes to the tasks exchange,
+// and NO pending entry.
+func TestBehavioralSpecRequesterHonestyOverLimit(t *testing.T) {
+	t.Setenv("EA_SPEC_MAX_BYTES", "") // default 8192
+	s, published := gap4Server(t, "seed spec\n")
+	req := testReq()
+	req.TaskBrief = strings.Repeat("x", 9000) // spec ≈ 9000+ bytes > 8192
+	body, _ := json.Marshal(req)
+	httpReq := httptest.NewRequest(http.MethodPost, "/task", bytes.NewReader(body))
+	w := httptest.NewRecorder()
+	s.handleTask(w, httpReq) // exactly one handler invocation = one response
+
+	if w.Code == 0 {
+		t.Fatal("no response written at all")
+	}
+	if w.Code < 400 {
+		t.Fatalf("criterion 8 red baseline: over-limit request accepted with %d", w.Code)
+	}
+	respBody := w.Body.String()
+	for _, want := range []string{"behavioral_spec", "exceeds configured limit", "8192"} {
+		if !strings.Contains(respBody, want) {
+			t.Errorf("rejection body %q missing bound-cause substring %q", respBody, want)
+		}
+	}
+	if len(*published) != 0 {
+		t.Errorf("criterion 8 red baseline: %d message(s) published to the tasks exchange on a rejected submission: %v", len(*published), *published)
+	}
+	if n := len(s.pending.waiting); n != 0 {
+		t.Errorf("criterion 8 red baseline: pending has %d entr(y/ies) after a rejected submission", n)
+	}
+	if pendingFiles, _ := os.ReadDir(s.pending.dir); len(pendingFiles) != 0 {
+		t.Errorf("pending files persisted on disk after rejection: %d", len(pendingFiles))
+	}
+}
+
+// Positive twin (scenario 1 through the same handler): a within-limit
+// request is accepted with exactly one publish and one pending entry.
+func TestBehavioralSpecRequesterHonestyWithinLimit(t *testing.T) {
+	t.Setenv("EA_SPEC_MAX_BYTES", "")
+	s, published := gap4Server(t, "seed spec\n")
+	req := testReq()
+	body, _ := json.Marshal(req)
+	w := httptest.NewRecorder()
+	s.handleTask(w, httptest.NewRequest(http.MethodPost, "/task", bytes.NewReader(body)))
+
+	if w.Code != http.StatusAccepted {
+		t.Fatalf("within-limit request: code %d, want 202; body %s", w.Code, w.Body.String())
+	}
+	var resp struct {
+		TaskID string `json:"task_id"`
+	}
+	if err := json.Unmarshal(w.Body.Bytes(), &resp); err != nil || resp.TaskID == "" {
+		t.Fatalf("202 body must carry task_id: %s (%v)", w.Body.String(), err)
+	}
+	if len(*published) != 1 {
+		t.Fatalf("within-limit request: %d publishes recorded, want exactly 1: %v", len(*published), *published)
+	}
+	if n := len(s.pending.waiting); n != 1 {
+		t.Fatalf("within-limit request: pending has %d entries, want 1", n)
 	}
 }
