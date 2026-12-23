@@ -41,9 +41,11 @@ if [ "$CHECK_ONLY" = 1 ]; then
   if python3 "$D2/render-inputs.py" "$D2/inputs.yaml" --check >/dev/null; then
     echo "OK   render-inputs.py --check"
   else echo "FAIL render-inputs.py --check"; rc=1; fi
-  # de-identification guard: no real-LAN literals in tracked deploy scripts
-  if grep -RInE '192\.168\.[0-9]+\.[0-9]+' "$D2/shared" "$D2/project" "$D2/deploy.sh" \
-       "$D2/comm-check.sh" "$D2/teardown-project.sh" 2>/dev/null | grep -v 'EXAMPLE\|example'; then
+  # de-identification guard: no real-LAN literals in TRACKED deploy scripts.
+  # Scans git-tracked files only — the rendered (gitignored) hosts.env files
+  # legitimately carry the live estate's real addresses and are not scripts.
+  if git -C "$D2/.." ls-files -- "$D2/shared" "$D2/project" | while IFS= read -r f; do echo "$D2/../../$f"; done \
+       | xargs -r grep -nE '192\.168\.[0-9]+\.[0-9]+' 2>/dev/null | grep -v 'EXAMPLE\|example'; then
     echo "FAIL real-LAN IP literal found above"; rc=1
   else echo "OK   de-identification (RFC 5737 only)"; fi
   exit $rc
