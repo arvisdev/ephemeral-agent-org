@@ -5,7 +5,13 @@
 > the same turn a decision is made or a step completes. Context lives HERE
 > (cheap, read once) — not in the conversation (expensive, resent every turn).
 
-*Last updated: 2026-12-14 (forty-second) — ADR-0008 classification record
+*Last updated: 2026-12-22 (Gap 3) — ADR-0015 ACCEPTED by the owner
+(all decisions D-spec-grammar/D-spec-convention/D-spec-doclevel accepted;
+OQ-S1 max-bytes bound deferred to its own gated manager change; OQ-S2
+deferred as a follow-up roster change) + spec-template upgrade +
+requirements-convention shipped: committed on the owner's word*
+
+*Prior: 2026-12-14 (forty-second) — ADR-0008 classification record
 regenerated from the live agent-roster index.json (catalog drift fix);
 toolchain implementation milestone NEXT*
 
