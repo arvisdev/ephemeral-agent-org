@@ -28,6 +28,8 @@ deploy-v2/teardown-evidence/
 deploy-v2/comm-check-evidence/
 deploy-v2/project/hosts.env.*
 !deploy-v2/project/hosts.env.example
+deploy-v2/shared/infisical/tls/
+deploy-v2/shared/infisical/.infisical.service-token
 
 # diagnostic reports: runtime-ignored; committed deliberately as evidence
 deploy-v2/diagnostics/*
@@ -35,3 +37,5 @@ deploy-v2/diagnostics/*
 
 # toolchain-build runtime fixture/evidence logs (populated at build time)
 deploy-v2/evidence/
+CREDENTIALS-LOCAL.md
+*-LOCAL.md

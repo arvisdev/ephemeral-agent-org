@@ -19,8 +19,7 @@ services:
       ENCRYPTION_KEY: ${ENCRYPTION_KEY:?set ENCRYPTION_KEY in .env.infisical}
       AUTH_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env.infisical}
       DB_CONNECTION_URI: postgres://infisical:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env.infisical}@postgres/infisical?schema=public
-      REDIS_URL: redis://redis:6379
-      REDIS_PASSWORD: ${REDIS_PASSWORD:?set REDIS_PASSWORD in .env.infisical}
+      REDIS_URL: redis://:${REDIS_PASSWORD:?set REDIS_PASSWORD in .env.infisical}@redis:6379
       SITE_URL: https://${INFISICAL_FQDN:?set INFISICAL_FQDN in .env.infisical}
       PORT: 8080
     ports:

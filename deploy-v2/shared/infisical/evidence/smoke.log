@@ -1,0 +1,8 @@
+PASS  2026-12-22T05:51:01Z  ssh-reachable: arvisdev@192.0.2.16 (expected ok, got ok)
+PASS  2026-12-22T05:53:13Z  ssh-reachable: arvisdev@192.0.2.16 (expected ok, got ok)
+FAIL  2026-12-22T05:53:53Z  infisical healthz 200 (ADR-0004 §4) (expected 200, got 502)
+PASS  2026-12-22T06:06:27Z  ssh-reachable: arvisdev@192.0.2.16 (expected ok, got ok)
+FAIL  2026-12-22T06:07:02Z  infisical healthz 200 (ADR-0004 §4) (expected 200, got 502)
+PASS  2026-12-22T06:07:59Z  ssh-reachable: arvisdev@192.0.2.16 (expected ok, got ok)
+PASS  2026-12-22T06:08:24Z  infisical healthz 200 (ADR-0004 §4) (expected 200, got 200)
+PASS  2026-12-22T06:08:24Z  TLS cert valid (expires Mar 26 05:50:51 2029 GMT) (expected valid, got valid)

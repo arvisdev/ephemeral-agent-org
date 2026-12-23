@@ -239,6 +239,14 @@ def render_hosts_env(doc) -> str:
     # read ENGINE from hosts.env and branch on it for vm-xb commands.
     lines.append(f"ENGINE={doc['config']['engine']}")
     lines.append("")
+    # SSH identity (ADR-0004 role scripts ssh as SSH_USER with BatchMode +
+    # key): emitted for the shared/* install scripts, which require it.
+    ssh = doc.get("ssh", {})
+    lines.append("# SSH identity")
+    lines.append(f"SSH_USER={ssh.get('user', '')}")
+    lines.append(f"SSH_KEY_PATH={ssh.get('key_path', '')}")
+    lines.append(f"SSH_PASSWORDLESS_SUDO={str(ssh.get('passwordless_sudo', True)).lower()}")
+    lines.append("")
     lines.append("# Ports (host-published)")
     for name, val in doc["ports"].items():
         lines.append(f"PORT_{name.upper()}={val}")

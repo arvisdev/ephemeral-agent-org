@@ -1,0 +1,8 @@
+ufw policy applied 2026-12-22T05:51:03Z: deny-in default;
+allow: ssh 22/tcp (workstation); 443/tcp from: 192.0.2.10 192.0.2.11 192.0.2.12 192.0.2.13 192.0.2.10 192.0.2.11
+ufw policy applied 2026-12-22T05:53:18Z: deny-in default;
+allow: ssh 22/tcp (workstation); 443/tcp from: 192.0.2.10 192.0.2.11 192.0.2.12 192.0.2.13 192.0.2.10 192.0.2.11
+ufw policy applied 2026-12-22T06:06:30Z: deny-in default;
+allow: ssh 22/tcp (workstation); 443/tcp from: 192.0.2.10 192.0.2.11 192.0.2.12 192.0.2.13 192.0.2.10 192.0.2.11
+ufw policy applied 2026-12-22T06:08:02Z: deny-in default;
+allow: ssh 22/tcp (workstation); 443/tcp from: 192.0.2.10 192.0.2.11 192.0.2.12 192.0.2.13 192.0.2.10 192.0.2.11
